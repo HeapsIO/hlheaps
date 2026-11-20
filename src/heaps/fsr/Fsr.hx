@@ -15,6 +15,7 @@ typedef FsrSwapChain = hl.Abstract<"dx_swapchain">;
 typedef FsrWindow = hl.Abstract<"dx_window">;
 
 enum abstract FsrResult(Int) from Int to Int {
+	var Exception = -4;
 	var InvalidState = -3;
 	var NotCreated = -2;
 	var NotLoaded = -1;
