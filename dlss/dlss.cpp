@@ -92,7 +92,25 @@ sl::Feature toSlFeature(DLSSFeature feature) {
     return featureId;
 }
 
+static bool hasNvidiaAdapter() {
+    IDXGIFactory1* factory = nullptr;
+    if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory))))
+        return false;
+    bool found = false;
+    IDXGIAdapter1* adapter = nullptr;
+    for (UINT i = 0; !found && factory->EnumAdapters1(i, &adapter) != DXGI_ERROR_NOT_FOUND; i++) {
+        DXGI_ADAPTER_DESC1 desc;
+        if (SUCCEEDED(adapter->GetDesc1(&desc)) && !(desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) && desc.VendorId == 0x10DE)
+            found = true;
+        adapter->Release();
+    }
+    factory->Release();
+    return found;
+}
+
 HL_PRIM int HL_NAME(init)(bool showConsole, varray* features, bool checkSignature) {
+    if (!hasNvidiaAdapter())
+        return static_cast<int>(sl::Result::eErrorNoSupportedAdapterFound);
 
     wchar_t path[2048] = { 0 };
 
